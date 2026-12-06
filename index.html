@@ -49,7 +49,7 @@ header.bar h1{flex:1;min-width:0;margin:0;font:700 26px/1.1 var(--display);lette
 main{padding-block:14px 40px;display:flex;flex-direction:column;gap:16px}
 .summary{color:var(--muted);font-size:14px;margin:0}
 .panel{display:flex;flex-direction:column;gap:16px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--tile);border-radius:12px;padding:3px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--tile);border-radius:12px;padding:3px}
 .tabs button{border:0;background:transparent;border-radius:9px;padding:9px;font-weight:600;min-height:40px}
 .tabs button[aria-pressed="true"]{background:var(--surface)}
 .cal-head{display:flex;align-items:center;gap:8px}
@@ -62,6 +62,43 @@ main{padding-block:14px 40px;display:flex;flex-direction:column;gap:16px}
 .day.has{background:var(--accent);color:var(--accent-ink);font-weight:700}
 .day.today{border-color:var(--frame);border-style:dashed}
 .day[aria-pressed="true"]{border-color:var(--ink);border-style:solid}
+.routines{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:520px){.routines{grid-template-columns:1fr 1fr}}
+.routine{background:var(--surface);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.routine h3{margin:0;font:700 20px/1.1 var(--display)}
+.routine p{margin:0;font-size:14px;color:var(--muted)}
+.routine .meta{font-size:13px;font-weight:600;color:var(--ink)}
+.routine .btn{align-self:flex-start;min-height:46px;font-size:16px}
+.info{background:var(--tile);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45}
+.info ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.st{border-top:1px solid var(--line)}
+.st:first-child{border-top:0}
+.st summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px;cursor:pointer}
+.st summary::-webkit-details-marker{display:none}
+.st summary .name{flex:1;min-width:0;font-weight:600;line-height:1.25}
+.st summary .name small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.st summary .dur{flex:none;font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.st summary::after{content:"›";flex:none;color:var(--muted);font-size:20px;transition:transform .15s}
+.st[open] summary::after{transform:rotate(90deg)}
+.st .body{padding:0 12px 14px;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.45}
+.st .body p{margin:0}
+.st .body b{font-size:13px;color:var(--accent)}
+.src{font-size:12px;color:var(--muted)}
+.src a{color:inherit}
+.badge{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--tile);color:var(--accent)}
+.badge svg{width:24px;height:24px}
+#player{width:min(480px,calc(100vw - 24px))}
+.pl{display:flex;flex-direction:column;gap:12px;align-items:stretch;text-align:center}
+.pl .step{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.pl h2{font:700 28px/1.1 var(--display);margin:0;text-wrap:balance}
+.pl .area{color:var(--muted);font-size:14px;margin-top:-6px}
+.ring{position:relative;width:180px;height:180px;margin:0 auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:grid;place-items:center;font:700 56px/1 var(--display);font-variant-numeric:tabular-nums}
+.pl .cue{font-weight:600;color:var(--accent);min-height:1.4em}
+.pl .how{font-size:15px;line-height:1.45;text-align:left;margin:0}
+.pl .ctl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}
+.pl .ctl .btn{min-height:50px}
 .row .name small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -159,12 +196,40 @@ dialog p{margin:0;font-size:14px;color:var(--muted)}
   <main class="wrap">
     <div class="tabs" role="group" aria-label="Ansicht">
       <button type="button" id="tabList" aria-pressed="true">Geräte</button>
+      <button type="button" id="tabStretch" aria-pressed="false">Dehnen</button>
       <button type="button" id="tabCal" aria-pressed="false">Kalender</button>
     </div>
     <div class="panel" id="listPanel">
       <p class="summary" id="summary"></p>
       <div class="chips" id="chips" role="group" aria-label="Muskelgruppe"></div>
       <div id="groups" style="display:flex;flex-direction:column;gap:18px"></div>
+    </div>
+    <div class="panel" id="stretchPanel" hidden>
+      <div class="routines">
+        <div class="routine">
+          <h3>Aufwärmen</h3>
+          <p>Vor dem Training: lockere, schwingende Bewegungen, die Puls und Gelenke in Gang bringen.</p>
+          <span class="meta" id="metaWarm"></span>
+          <button class="btn primary" type="button" data-start="warm">Aufwärmen starten</button>
+        </div>
+        <div class="routine">
+          <h3>Dehnen danach</h3>
+          <p>Nach dem Training: gehaltene Dehnungen, wenn die Muskeln warm sind.</p>
+          <span class="meta" id="metaCool"></span>
+          <button class="btn" type="button" data-start="cool">Dehnen starten</button>
+        </div>
+      </div>
+      <div class="info">
+        <b>So nutzt du die Übungen</b>
+        <ul>
+          <li>Vor dem Training dynamisch dehnen, also in Bewegung. Längeres Halten (ab etwa 60 Sekunden pro Muskel) kann die Kraft direkt danach etwas senken.</li>
+          <li>Gehaltene Dehnungen am besten nach dem Training: etwa 30 Sekunden pro Seite, ohne zu wippen.</li>
+          <li>Nur bis zu einem leichten Ziehen dehnen. Schmerz heißt: zu weit.</li>
+        </ul>
+      </div>
+      <section class="group"><h2><span>Aufwärmen · dynamisch</span><span id="cntWarm"></span></h2><div class="rows" id="listWarm"></div></section>
+      <section class="group"><h2><span>Nach dem Training · gehalten</span><span id="cntCool"></span></h2><div class="rows" id="listCool"></div></section>
+      <p class="src">Alle Anleitungen stammen aus den genannten Quellen (Mayo Clinic, Penn State Extension, University of Virginia, Special Olympics) und sind gekürzt. Bei Verletzungen oder Beschwerden vorher ärztlich abklären.</p>
     </div>
     <div class="panel" id="calPanel" hidden>
       <div class="cal-head">
@@ -273,6 +338,26 @@ dialog p{margin:0;font-size:14px;color:var(--muted)}
   </div>
 </dialog>
 
+<dialog id="player">
+  <div class="pl">
+    <span class="step" id="plStep"></span>
+    <h2 id="plName"></h2>
+    <span class="area" id="plArea"></span>
+    <div class="ring">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--tile)" stroke-width="8"/><circle id="plArc" cx="50" cy="50" r="44" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="0"/></svg>
+      <span class="t" id="plTime" role="timer" aria-live="off"></span>
+    </div>
+    <span class="cue" id="plCue" aria-live="polite"></span>
+    <p class="how" id="plHow"></p>
+    <div class="ctl">
+      <button class="btn" type="button" id="plPrev">Zurück</button>
+      <button class="btn primary" type="button" id="plPause">Pause</button>
+      <button class="btn" type="button" id="plNext">Weiter</button>
+    </div>
+    <button class="btn quiet" type="button" id="plStop">Beenden</button>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" hidden role="status"><span id="toastMsg"></span><button type="button" id="toastUndo" hidden>Rückgängig</button></div>
 
 <script>
@@ -338,6 +423,8 @@ function illSvg(key){
 
 /* ---------- data ---------- */
 var TIPS={"legpress":["Rückenlehne so einstellen, dass Gesäß und unterer Rücken fest anliegen. Füße etwa schulterbreit mittig auf die Platte.","Langsam absenken, bis die Knie etwa im rechten Winkel sind, dann über die ganze Fußsohle wegdrücken.","Knie oben nicht hart durchdrücken. Fersen bleiben auf der Platte. Nur so tief gehen, dass sich das Becken nicht einrollt und der untere Rücken an der Lehne bleibt."],"legext":["Rückenlehne so stellen, dass die Kniegelenke auf Höhe der Drehachse liegen. Das Polster liegt knapp über dem Sprunggelenk.","Beine kontrolliert strecken, oben kurz halten, langsam ablassen.","Kein Schwung, das Gesäß bleibt am Sitz. Lieber ein Gewicht wählen, mit dem 10 bis 15 saubere Wiederholungen gehen; zu schwer und ruckartig belastet die Knie."],"legcurl":["Knie auf Höhe der Drehachse, das Polster liegt knapp oberhalb der Fersen. Im Sitzen das Oberschenkelpolster fest anlegen.","Fersen kontrolliert Richtung Gesäß ziehen, kurz halten, langsam zurück, ohne das Gewicht abzulegen.","Hüfte nicht anheben und nicht ins Hohlkreuz gehen. Kein Schwung. Den Beinbeuger etwa so viel trainieren wie den Beinstrecker."],"hack":["Rücken und Hüfte ans Polster, Schultern unter die Polster, Füße schulterbreit mittig auf die Platte.","Langsam in die Hocke gehen, so tief wie Fersen und Rücken Kontakt halten, dann über den ganzen Fuß hochdrücken.","Brust oben lassen, Schultern nicht einrollen. Füße nicht zu tief stellen, sonst heben die Fersen ab. Fallen die Knie nach innen, ist das Gewicht zu schwer."],"pendulum":["Fußplatte und Schulterpolster auf deine Größe einstellen, Rücken und Hüfte ans Polster. Füße höher belastet mehr den Po, tiefer mehr die Oberschenkel.","Kontrolliert absenken, Druck auf dem ganzen Fuß halten, hochdrücken und oben die Knie nicht einrasten.","Nicht in die Tiefe fallen lassen. Mit wenig Gewicht beginnen, die Maschine ist unten am schwersten."],"hipthrust":["Schulterblätter an die Lehne, Polster oder Gurt in die Hüftbeuge. Füße so stellen, dass die Schienbeine oben senkrecht stehen.","Hüfte hochdrücken, bis Oberkörper und Oberschenkel eine Linie bilden, oben eine Sekunde den Po anspannen, langsam ablassen.","Nicht ins Hohlkreuz überstrecken: Kinn leicht zur Brust, Rippen unten lassen. Unten nicht abfedern."],"kickback":["Oberkörper am Polster abstützen, Fuß mittig auf die Platte, Standbein leicht gebeugt.","Das Bein aus dem Po nach hinten drücken, kurz halten, langsam zurückführen.","Die Bewegung kommt aus der Hüfte, nicht aus dem unteren Rücken. Kein Hohlkreuz, Hüfte nicht aufdrehen, kein Schwung."],"abductor":["Aufrecht sitzen, Rücken an die Lehne, Polster außen an den Knien.","Knie kontrolliert nach außen drücken, kurz halten, langsam zurück, ohne die Gewichte abzusetzen.","Nicht ruckartig arbeiten und die Beine nicht zurückschnellen lassen. Mit leichtem Gewicht anfangen."],"adductor":["Startweite nur so weit einstellen, dass du eine angenehme Dehnung spürst. Rücken an die Lehne.","Knie kontrolliert zusammenführen, kurz halten, langsam öffnen.","Zu große Startweite oder zu viel Gewicht kann die Leiste zerren. Kein Ruck, mit leichtem Gewicht anfangen."],"calf":["Fußballen auf die Kante. Stehend liegen die Polster auf den Schultern, sitzend auf den Oberschenkeln nahe am Knie.","Hoch auf die Zehenspitzen, oben kurz halten, langsam bis in die Dehnung absenken.","Nicht wippen oder federn und den Weg nicht abkürzen. Stehend die Knie leicht gebeugt lassen statt durchzudrücken."],"chestpress":["Sitzhöhe so wählen, dass die Griffe auf mittlerer Brusthöhe sind. Schulterblätter nach hinten unten ziehen.","Nach vorn drücken, ohne die Ellenbogen einzurasten, langsam zurückführen.","Rücken nicht von der Lehne lösen und die Schultern nicht zu den Ohren ziehen. Hilfreich: stell dir vor, du drückst dich mit dem Rücken in die Lehne."],"incline":["Sitzhöhe so wählen, dass die Griffe auf Höhe der oberen Brust starten. Schulterblätter nach hinten unten.","Schräg nach oben drücken, bis die Arme fast gestreckt sind, langsam zurück.","Rücken bleibt an der Lehne, kein Hohlkreuz. Handgelenke gerade halten, Schultern nicht hochziehen."],"butterfly":["Gesäß weit nach hinten, Rücken ganz an die Lehne. Sitzhöhe so, dass die Griffe etwa auf Brusthöhe sind.","Arme mit leicht gebeugten Ellenbogen vor der Brust zusammenführen, langsam öffnen.","Nicht zu weit nach hinten öffnen, das belastet die Schulter. Schultern nicht nach vorn rollen, kein Hohlkreuz. Bei Schulterproblemen vorsichtig sein."],"latpull":["Oberschenkelpolster fest einstellen, Stange etwas breiter als schulterbreit greifen.","Stange zur oberen Brust ziehen, Ellenbogen Richtung Hüfte führen, langsam wieder hochlassen.","Nicht hinter den Kopf ziehen. Kein Schwung und kein starkes Zurücklehnen. Aus dem Rücken ziehen, Schultern nicht hochziehen."],"row":["Brustpolster so einstellen, dass du die Griffe mit gestreckten Armen gerade erreichst.","Ellenbogen nach hinten ziehen, Schulterblätter zusammenführen, langsam nach vorn zurück.","Oberkörper nicht nach hinten werfen, die Brust bleibt am Polster. Handgelenke gerade, Schultern unten."],"highrow":["Aufrecht sitzen, Brust fest ans Polster, die Arme greifen schräg nach oben.","Ellenbogen nach unten hinten ziehen, bis die Hände neben dem Oberkörper sind, kurz halten, langsam zurück.","Nicht zurücklehnen, die Brust bleibt am Polster. Kein Schwung."],"pullover":["Sitzhöhe so, dass die Schultergelenke auf Höhe der Drehachse liegen. Gurt anlegen, Ellenbogen auf die Polster.","Den Bügel mit den Ellenbogen im Bogen nach unten bis zum Bauch drücken, langsam zurück.","Mit den Ellenbogen drücken, nicht mit den Händen ziehen. Nach oben nur so weit zurückgehen, wie es für die Schultern schmerzfrei ist. Kein Hohlkreuz."],"backext":["Gerät auf deine Größe einstellen: Hüfte auf Höhe der Drehachse, Fußpolster knapp über den Fersen.","Mit geradem Rücken langsam aufrichten, bis der Körper eine Linie bildet, langsam zurück.","Nicht ins Hohlkreuz überstrecken, kein Schwung. Eher 12 bis 15 ruhige Wiederholungen als viel Gewicht."],"assistpull":["Mehr Gewicht bedeutet hier mehr Hilfe. Für den Einstieg etwa 40 bis 60 Prozent des Körpergewichts. Erst die Griffe fassen, dann die Knie aufs Polster.","Brust zur Stange ziehen, langsam vollständig ablassen.","Nicht mit den Beinen wippen oder Schwung holen. Beim Absteigen das Polster kontrolliert hochkommen lassen."],"shoulderpress":["Sitzhöhe so, dass die Griffe etwa auf Schulterhöhe starten. Rücken an die Lehne.","Nach oben drücken, bis die Arme fast gestreckt sind, langsam zurück.","Handgelenke nicht abknicken, kein Hohlkreuz, Schultern nicht zu den Ohren ziehen."],"lateral":["Sitzhöhe so, dass die Schultergelenke auf Höhe der Drehachsen liegen. Polster an Oberarm oder Ellenbogen.","Ellenbogen seitlich bis auf Schulterhöhe heben, langsam ablassen.","Nicht über Schulterhöhe heben und die Schultern nicht hochziehen. Kein Schwung, lieber wenig Gewicht."],"reversefly":["Mit der Brust zum Polster sitzen, Griffe auf Schulterhöhe, Arme fast gestreckt.","Arme im Bogen nach hinten führen, bis sie neben dem Körper sind, Schulterblätter kurz zusammenziehen, langsam zurück.","Kein Schwung, die Brust bleibt am Polster. Schultern nicht hochziehen, lieber wenig Gewicht."],"curl":["Sitzhöhe so, dass die Oberarme flach auf dem Polster liegen und die Ellenbogen auf Höhe der Drehachse sind.","Arme beugen, oben kurz anspannen, langsam fast ganz strecken.","Ellenbogen bleiben auf dem Polster. Oberkörper nicht zurückwerfen und das Gewicht unten nicht in die Streckung fallen lassen."],"tricepsext":["Sitzhöhe so, dass die Oberarme flach auf dem Polster liegen und die Ellenbogen auf Höhe der Drehachse sind.","Arme kontrolliert strecken, kurz halten, langsam beugen.","Ellenbogen bleiben eng und auf dem Polster. Schultern nicht nach vorn schieben, kein Schwung."],"dip":["Sitzhöhe so, dass die Griffe oben etwa auf Brusthöhe sind. Gurt anlegen, falls vorhanden.","Griffe nach unten drücken, bis die Arme fast gestreckt sind, langsam hochkommen lassen.","Ellenbogen eng am Körper, Oberkörper aufrecht, Schultern nicht zu den Ohren ziehen."],"crunch":["Sitzhöhe so, dass die Drehachse etwa auf Höhe des Bauchnabels liegt. Füße hinter die Polster.","Oberkörper einrollen, Brustbein Richtung Becken, dabei ausatmen, langsam zurück.","Nicht mit den Armen ziehen. Die Hüfte bleibt ruhig, die Bewegung kommt aus dem Einrollen der Wirbelsäule. Kein Schwung."],"rotary":["Aufrecht sitzen, Beine fixieren, den Startwinkel nur moderat einstellen.","Langsam aus dem Rumpf drehen, kurz halten, langsam zurück. Beide Seiten gleich trainieren.","Nicht ruckartig drehen und nicht mit den Armen schieben. Zu großer Startwinkel oder zu viel Gewicht belastet die Lendenwirbelsäule."],"cable":["Rollenhöhe passend zur Übung einstellen. Lass dir das Gerät vor dem ersten Training im Studio zeigen.","Stabil stehen, Rumpf anspannen, das Gewicht in beide Richtungen kontrolliert führen.","Nicht mit Körperschwung arbeiten und die Gewichte nicht fallen lassen."],"crossover":["Beide Rollen gleich hoch, auf beiden Seiten das gleiche Gewicht. Mittig in leichter Schrittstellung stehen.","Arme mit leicht gebeugten Ellenbogen vor dem Körper zusammenführen, langsam öffnen.","Ellenbogen nicht durchstrecken und nicht zu weit nach hinten öffnen. Das Gewicht bleibt während des Satzes in der Luft."],"smith":["Sicherheitsstopper auf passende Höhe stellen. Das Ein- und Aushaken der Stange erst ohne Gewicht üben.","Hüftbreit stehen, Rücken gerade, Rumpf fest. Die Stange kontrolliert auf und ab führen.","Nie ohne Stopper trainieren. Nach dem Satz die Stange sicher einhaken, bevor du loslässt."]};
+var STRETCH=[{"id":"march","ph":"warm","n":"Marschieren auf der Stelle","a":"Ganzkörper","t":60,"sd":false,"how":"Auf der Stelle gehen, Knie locker anheben, Arme mitschwingen. Langsam anfangen und das Tempo steigern.","tip":"Ideal sind vorher 5 bis 10 Minuten lockeres Laufband, Rad oder Crosstrainer.","src":["psu","mayo"]},{"id":"jacks","ph":"warm","n":"Hampelmann","a":"Ganzkörper","t":30,"sd":false,"how":"Aus dem Stand die Beine grätschen und die Arme über den Kopf führen, dann zurück. Locker und gleichmäßig.","tip":"Leise auf den Fußballen landen. Bei Knie- oder Beckenbodenproblemen stattdessen seitlich schrittweise ausführen.","src":["psu"]},{"id":"armcircle","ph":"warm","n":"Armkreisen","a":"Schultern","t":30,"sd":false,"how":"Arme seitlich ausstrecken und große Kreise machen, erst 15 Sekunden vorwärts, dann rückwärts.","tip":"Kreise langsam größer werden lassen, Schultern dabei unten lassen.","src":["psu"]},{"id":"shouldercircle","ph":"warm","n":"Schulterkreisen","a":"Schultern & Nacken","t":30,"sd":false,"how":"Arme hängen locker. Schultern langsam nach vorn, oben, hinten und unten kreisen, dann die Richtung wechseln.","tip":"Ruhig atmen, den Kopf gerade halten.","src":["psu"]},{"id":"catcow","ph":"warm","n":"Katze-Kuh","a":"Rücken","t":40,"sd":false,"how":"Im Vierfüßlerstand: Kopf heben und den Rücken sanft durchhängen lassen (Kuh), dann den Rücken rund machen und das Kinn zur Brust (Katze). Im Wechsel.","tip":"Langsam im Atemrhythmus bewegen, nur im angenehmen Bereich.","src":["mayoCat"]},{"id":"squat","ph":"warm","n":"Kniebeuge ohne Gewicht","a":"Beine & Po","t":30,"sd":false,"how":"Füße schulterbreit, Gesäß nach hinten unten absenken, Brust aufrecht, wieder aufrichten. Ruhig und kontrolliert.","tip":"Knie zeigen in Richtung der Fußspitzen, Fersen bleiben am Boden.","src":["psu"]},{"id":"legswing","ph":"warm","n":"Beinpendel vor und zurück","a":"Hüfte & Oberschenkel","t":20,"sd":true,"how":"Seitlich an Wand oder Gerät festhalten. Ein Bein locker nach vorn und hinten schwingen, die Weite langsam steigern. Nach der Hälfte Seite wechseln.","tip":"Oberkörper bleibt aufrecht, kein Schwung bis in den Schmerz.","src":["psu"]},{"id":"legswingside","ph":"warm","n":"Beinpendel seitlich","a":"Hüfte, Innen- und Außenseite","t":20,"sd":true,"how":"Mit beiden Händen vorn festhalten. Ein Bein gestreckt vor dem Standbein seitlich hin und her schwingen. Nach der Hälfte Seite wechseln.","tip":"Hüfte zeigt nach vorn, nicht mitdrehen.","src":["psu","so"]},{"id":"lungetwist","ph":"warm","n":"Ausfallschritt mit Rumpfdrehung","a":"Beine, Hüfte & Rumpf","t":40,"sd":false,"how":"Einen großen Schritt nach vorn machen und tief gehen, den Oberkörper zum vorderen Bein drehen, zurückdrehen und mit dem anderen Bein weitergehen.","tip":"Vorderes Knie über dem Fuß, hinteres Knie kurz über dem Boden.","src":["uva","psu"]},{"id":"calf","ph":"cool","n":"Wadendehnung an der Wand","a":"Waden","t":30,"sd":true,"how":"Eine Armlänge vor der Wand stehen, ein Bein nach hinten stellen. Vorderes Knie beugen, hintere Ferse am Boden lassen, Becken Richtung Wand schieben.","tip":"Der hintere Fuß zeigt gerade nach vorn, das hintere Bein bleibt gestreckt.","src":["mayo"]},{"id":"quad","ph":"cool","n":"Oberschenkel vorn im Stand","a":"Oberschenkel vorn","t":30,"sd":true,"how":"An Wand oder Gerät festhalten. Einen Fuß greifen und die Ferse Richtung Gesäß ziehen.","tip":"Bauch fest, Knie nah beieinander, nicht ins Hohlkreuz gehen.","src":["mayo"]},{"id":"hipflexor","ph":"cool","n":"Hüftbeuger kniend","a":"Hüfte vorn","t":30,"sd":true,"how":"Auf ein Knie gehen (Handtuch darunter), anderer Fuß vorn. Rücken gerade, das Becken langsam nach vorn schieben, bis es vorn an der Hüfte des hinteren Beins zieht.","tip":"Oberkörper aufrecht, das vordere Knie bleibt über dem Fuß.","src":["mayo"]},{"id":"hamstring","ph":"cool","n":"Oberschenkel hinten liegend","a":"Oberschenkel hinten","t":30,"sd":true,"how":"Auf den Rücken legen, ein Bein gestreckt an einer Wand oder einem Türrahmen hochlegen, das andere liegt flach am Boden.","tip":"Je beweglicher du wirst, desto näher rückst du an die Wand.","src":["mayo"]},{"id":"kneechest","ph":"cool","n":"Knie zur Brust","a":"Unterer Rücken","t":30,"sd":true,"how":"Auf dem Rücken liegen, ein Knie sanft zur Brust ziehen, bis es im unteren Rücken zieht. Das andere Bein bleibt entspannt.","tip":"Kopf und Schultern bleiben locker am Boden.","src":["mayo"]},{"id":"child","ph":"cool","n":"Kindhaltung","a":"Rücken & Hüfte","t":30,"sd":false,"how":"Knien, das Gesäß auf die Fersen setzen, Oberkörper nach vorn ablegen und die Arme nach vorn ausstrecken.","tip":"Stirn ablegen und ruhig atmen. Bei Knieproblemen ein Kissen unter die Knie.","src":["mayoChild"]},{"id":"shoulder","ph":"cool","n":"Arm vor der Brust","a":"Schulter hinten","t":30,"sd":true,"how":"Einen Arm gestreckt vor dem Körper zur anderen Seite führen und mit der anderen Hand ober- oder unterhalb des Ellenbogens halten.","tip":"Schulter unten lassen, Oberkörper nicht mitdrehen.","src":["mayo","mayoUp"]},{"id":"chest","ph":"cool","n":"Brustöffner","a":"Brust","t":30,"sd":false,"how":"Die Schulterblätter zusammenziehen. Für mehr Dehnung die Hände hinter den Kopf legen und die gebeugten Arme nach hinten führen.","tip":"Nicht ins Hohlkreuz, Kopf nicht nach vorn drücken.","src":["mayoUp"]},{"id":"neck","ph":"cool","n":"Nacken seitlich","a":"Nacken","t":30,"sd":true,"how":"Den Kopf nach vorn und leicht zur Seite neigen. Mit der Hand derselben Seite den Kopf sanft nach unten ziehen.","tip":"Nur sanft ziehen, die Schultern bleiben unten.","src":["mayo"]}];
+var SRC={"mayo":["Mayo Clinic: A guide to basic stretches","https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/stretching/art-20546848"],"mayoUp":["Mayo Clinic: Upper body stretches","https://www.mayoclinic.org/healthy-lifestyle/adult-health/multimedia/shoulder-stretches/vid-20084699"],"mayoCat":["Mayo Clinic: Cat-cow pose","https://www.mayoclinic.org/healthy-lifestyle/stress-management/multimedia/cat-cow-pose/vid-20453581"],"mayoChild":["Mayo Clinic: Child's pose","https://www.mayoclinic.org/healthy-lifestyle/stress-management/multimedia/childs-pose/vid-20453580"],"psu":["Penn State Extension: Warm up and cool down","https://extension.psu.edu/warm-up-and-cool-down"],"uva":["University of Virginia Recreation: Dynamic Warm-up","https://rec.virginia.edu/node/215716"],"so":["Special Olympics: Dynamic Stretches Guide","https://media.specialolympics.org/resources/health/fitness/Fitness-Dynamic-Streches-Guide.pdf"]};
 var GROUPS=['Beine','Po & Hüfte','Waden','Brust','Rücken','Schultern','Bizeps','Trizeps','Bauch','Mehrere Muskelgruppen'];
 var GROUP_ILL={'Beine':'legext','Po & Hüfte':'hipthrust','Waden':'calf','Brust':'chestpress','Rücken':'row','Schultern':'shoulderpress','Bizeps':'curl','Trizeps':'tricepsext','Bauch':'crunch','Mehrere Muskelgruppen':'cable'};
 var DEFAULTS=[
@@ -356,11 +443,12 @@ var DEFAULTS=[
  ['Mehrere Muskelgruppen','Kabelzugturm','cable'],['Mehrere Muskelgruppen','Doppelter Kabelzug / Cable Crossover','crossover'],
  ['Mehrere Muskelgruppen','Multipresse / Smith Machine','smith']
 ];
-function seed(){return {v:1,machines:DEFAULTS.map(function(d){return {id:d[2],name:d[1],group:d[0],ill:d[2],note:'',log:[]}})}}
+function seed(){return {v:1,stretch:[],machines:DEFAULTS.map(function(d){return {id:d[2],name:d[1],group:d[0],ill:d[2],note:'',log:[]}})}}
 function valid(s){return s&&Array.isArray(s.machines)&&s.machines.every(function(m){return m&&typeof m.id==='string'&&typeof m.name==='string'&&Array.isArray(m.log)})}
 var state;
 try{state=JSON.parse(store.get(KEY))}catch(e){state=null}
 if(!valid(state))state=seed();
+if(!Array.isArray(state.stretch))state.stretch=[];
 var photos={};
 function photo(id){ if(!(id in photos))photos[id]=store.get(PKEY+id)||''; return photos[id]; }
 function persist(){ if(!store.set(KEY,JSON.stringify(state)))toast('Speichern nicht möglich. Der Browser-Speicher ist voll oder gesperrt.'); }
@@ -413,6 +501,7 @@ function iso(y,m,d){return y+'-'+('0'+(m+1)).slice(-2)+'-'+('0'+d).slice(-2)}
 function renderCal(){
   var map={};
   state.machines.forEach(function(m){m.log.forEach(function(e){(map[e.d]=map[e.d]||[]).push({m:m,w:e.w,s:setsOf(e)})})});
+  (state.stretch||[]).forEach(function(e){(map[e.d]=map[e.d]||[]).push({st:e.k})});
   var first=new Date(calY,calM,1),off=(first.getDay()+6)%7,days=new Date(calY,calM+1,0).getDate(),td=today(),n=0;
   $('calTitle').textContent=first.toLocaleDateString('de-DE',{month:'long',year:'numeric'});
   var h=['Mo','Di','Mi','Do','Fr','Sa','So'].map(function(w){return '<div class="cal-wd">'+w+'</div>'}).join('');
@@ -423,23 +512,93 @@ function renderCal(){
   }
   $('calGrid').innerHTML=h;
   $('calSummary').textContent=n?n+(n===1?' Trainingstag':' Trainingstage')+' in diesem Monat. Die kleine Zahl zeigt die Übungen am Tag.':'Kein Training in diesem Monat eingetragen.';
-  var list=(map[calSel]||[]).slice().sort(function(a,b){return GROUPS.indexOf(a.m.group)-GROUPS.indexOf(b.m.group)});
+  var rank=function(x){return x.st?(x.st==='warm'?-2:99):GROUPS.indexOf(x.m.group)};
+  var list=(map[calSel]||[]).slice().sort(function(a,b){return rank(a)-rank(b)});
   $('calDayTitle').textContent=fmtDate(calSel,true)+(calSel===td?' · heute':'');
   $('calDayCount').textContent=list.length||'';
   $('calDay').innerHTML=list.length?'<div class="rows">'+list.map(function(x){
+    if(x.st)return '<button type="button" class="row" data-st="1"><span class="badge">'+STICON+'</span><span class="name">'+(x.st==='warm'?'Aufwärmen':'Dehnen nach dem Training')+'<small>Dehnen</small></span><span class="val"><span class="delta">erledigt</span></span></button>';
     var p=photo(x.m.id);
     return '<button type="button" class="row" data-id="'+esc(x.m.id)+'"><span class="thumb">'+(p?'<img alt="" src="'+p+'">':illSvg(x.m.ill))+'</span><span class="name">'+esc(x.m.name)+'<small>'+esc(x.m.group)+'</small></span><span class="val"><span class="kg">'+num(x.w)+'<small>kg</small></span>'+(x.s.length>1?'<span class="delta">'+x.s.map(num).join(' · ')+'</span>':'')+'</span></button>';
   }).join('')+'</div>':'<p class="empty">An diesem Tag ist keine Übung eingetragen.</p>';
 }
 function setView(v){
-  view=v; $('listPanel').hidden=v!=='list'; $('calPanel').hidden=v!=='cal';
-  $('tabList').setAttribute('aria-pressed',v==='list'); $('tabCal').setAttribute('aria-pressed',v==='cal');
+  view=v; $('listPanel').hidden=v!=='list'; $('calPanel').hidden=v!=='cal'; $('stretchPanel').hidden=v!=='stretch';
+  $('tabList').setAttribute('aria-pressed',v==='list'); $('tabCal').setAttribute('aria-pressed',v==='cal'); $('tabStretch').setAttribute('aria-pressed',v==='stretch');
 }
-$('tabList').onclick=function(){setView('list')}; $('tabCal').onclick=function(){setView('cal')};
+$('tabList').onclick=function(){setView('list')}; $('tabCal').onclick=function(){setView('cal')}; $('tabStretch').onclick=function(){setView('stretch')};
+
+/* ---------- stretching ---------- */
+var STICON='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="M4 21l5-6 3 2 1-6 6 3M12 11l-3-2-4 1"/></svg>';
+function stTotal(st){return st.t*(st.sd?2:1)}
+function phaseList(ph){return STRETCH.filter(function(x){return x.ph===ph})}
+function fmtDur(sec){var m=Math.round(sec/60);return m<1?sec+' s':'ca. '+m+' Min.'}
+function srcHtml(st){return 'Quelle: '+st.src.map(function(k){return '<a href="'+SRC[k][1]+'" target="_blank" rel="noopener">'+esc(SRC[k][0])+'</a>'}).join(', ')}
+function renderStretch(){
+  ['warm','cool'].forEach(function(ph){
+    var L=phaseList(ph),tot=L.reduce(function(a,x){return a+stTotal(x)+5},0),Ph=ph==='warm'?'Warm':'Cool';
+    $('meta'+Ph).textContent=L.length+' Übungen · '+fmtDur(tot);
+    $('cnt'+Ph).textContent=L.length;
+    $('list'+Ph).innerHTML=L.map(function(x){
+      return '<details class="st"><summary><span class="badge">'+STICON+'</span><span class="name">'+esc(x.n)+'<small>'+esc(x.a)+'</small></span><span class="dur">'+(x.sd?'2 × '+x.t+' s':x.t+' s')+'</span></summary><div class="body"><p>'+esc(x.how)+'</p><p><b>Darauf achten</b><br>'+esc(x.tip)+'</p><p class="src">'+srcHtml(x)+'</p></div></details>';
+    }).join('');
+  });
+}
+var pl={list:[],i:0,left:0,phase:'go',timer:null,paused:false,kind:'',lock:null,ac:null};
+function beep(f,ms){try{if(!pl.ac)pl.ac=new (window.AudioContext||window.webkitAudioContext)();var o=pl.ac.createOscillator(),g=pl.ac.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(pl.ac.destination);o.start();o.stop(pl.ac.currentTime+ms/1000)}catch(e){} try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+function plShow(){
+  var x=pl.list[pl.i],tot=pl.phase==='prep'?5:stTotal(x);
+  $('plStep').textContent=(pl.kind==='warm'?'Aufwärmen':'Dehnen')+' · '+(pl.i+1)+' von '+pl.list.length;
+  $('plName').textContent=x.n; $('plArea').textContent=x.a; $('plHow').textContent=x.how;
+  var cue=pl.phase==='prep'?'Gleich geht es los':(x.sd?(pl.left>x.t?'Erste Seite':'Zweite Seite'):'');
+  if(pl.paused)cue='Pausiert';
+  $('plCue').textContent=cue;
+  $('plTime').textContent=pl.left;
+  $('plArc').setAttribute('stroke-dashoffset',(276.46*(1-pl.left/tot)).toFixed(1));
+  $('plArc').setAttribute('stroke',pl.phase==='prep'?'var(--frame)':'var(--accent)');
+  $('plPause').textContent=pl.paused?'Weiter machen':'Pause';
+  $('plPrev').disabled=pl.i===0; $('plNext').textContent=pl.i===pl.list.length-1?'Fertig':'Weiter';
+}
+function plGo(i){
+  if(i>=pl.list.length){plFinish();return}
+  pl.i=Math.max(0,i); pl.phase='prep'; pl.left=5; plShow();
+}
+function plTick(){
+  if(pl.paused)return;
+  pl.left--;
+  var x=pl.list[pl.i];
+  if(pl.phase==='prep'&&pl.left<=0){pl.phase='go';pl.left=stTotal(x);beep(880,180)}
+  else if(pl.phase==='go'){
+    if(x.sd&&pl.left===x.t)beep(660,250);
+    if(pl.left<=3&&pl.left>0)beep(520,80);
+    if(pl.left<=0){plGo(pl.i+1);return}
+  }
+  plShow();
+}
+function plStart(kind){
+  pl.kind=kind; pl.list=phaseList(kind); pl.paused=false;
+  $('player').showModal(); beep(440,1); plGo(0);
+  clearInterval(pl.timer); pl.timer=setInterval(plTick,1000);
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(function(l){pl.lock=l},function(){})}catch(e){}
+}
+function plEnd(){clearInterval(pl.timer);pl.timer=null;try{pl.lock&&pl.lock.release()}catch(e){}pl.lock=null;if($('player').open)$('player').close()}
+function plFinish(){
+  plEnd(); var d=today(); state.stretch=state.stretch||[];
+  if(!state.stretch.some(function(e){return e.d===d&&e.k===pl.kind}))state.stretch.push({d:d,k:pl.kind});
+  persist(); renderCal(); beep(990,300);
+  toast((pl.kind==='warm'?'Aufwärmen':'Dehnen')+' erledigt und im Kalender eingetragen');
+}
+$('stretchPanel').addEventListener('click',function(e){var b=e.target.closest('[data-start]'); if(b)plStart(b.dataset.start)});
+$('plPause').onclick=function(){pl.paused=!pl.paused;plShow()};
+$('plNext').onclick=function(){plGo(pl.i+1)};
+$('plPrev').onclick=function(){plGo(pl.i-1)};
+$('plStop').onclick=function(){plEnd()};
+$('player').addEventListener('cancel',function(){plEnd()});
+renderStretch();
 function calShift(d){calM+=d; if(calM<0){calM=11;calY--} if(calM>11){calM=0;calY++} renderCal()}
 $('calPrev').onclick=function(){calShift(-1)}; $('calNext').onclick=function(){calShift(1)};
 $('calGrid').onclick=function(e){var b=e.target.closest('.day'); if(b){calSel=b.dataset.d;renderCal()}};
-$('calDay').onclick=function(e){var b=e.target.closest('.row'); if(b)openDetail(b.dataset.id)};
+$('calDay').onclick=function(e){var b=e.target.closest('.row'); if(!b)return; if(b.dataset.st){setView('stretch');window.scrollTo(0,0)} else openDetail(b.dataset.id)};
 $('chips').onclick=function(e){var b=e.target.closest('.chip'); if(b){filter=b.dataset.g;renderList()}};
 $('groups').onclick=function(e){var b=e.target.closest('.row'); if(b)openDetail(b.dataset.id)};
 
@@ -588,7 +747,7 @@ $('addForm').onsubmit=function(e){
 
 /* ---------- backup ---------- */
 function backupString(){
-  var o={app:'trainingsgewichte',v:1,machines:state.machines};
+  var o={app:'trainingsgewichte',v:1,machines:state.machines,stretch:state.stretch||[]};
   if($('backupPhotos').checked){o.photos={};state.machines.forEach(function(m){var p=photo(m.id);if(p)o.photos[m.id]=p})}
   return JSON.stringify(o);
 }
@@ -610,7 +769,8 @@ $('backupRestore').onclick=function(){
   state={v:1,machines:o.machines.map(function(m){return {id:m.id,name:m.name,group:GROUPS.indexOf(m.group)<0?GROUPS[9]:m.group,ill:m.ill,note:m.note||'',
     log:m.log.filter(function(e){return e&&/^\d{4}-\d\d-\d\d$/.test(e.d)&&typeof e.w==='number'}).map(function(e){
       var o={d:e.d,w:e.w},sv=Array.isArray(e.s)?e.s.filter(function(v){return typeof v==='number'&&v>0}).slice(0,3):[];
-      if(sv.length)o.s=sv; return o}).sort(function(a,b){return a.d<b.d?-1:1})}})};
+      if(sv.length)o.s=sv; return o}).sort(function(a,b){return a.d<b.d?-1:1})}}),
+    stretch:(Array.isArray(o.stretch)?o.stretch:[]).filter(function(e){return e&&/^\d{4}-\d\d-\d\d$/.test(e.d)&&(e.k==='warm'||e.k==='cool')}).map(function(e){return {d:e.d,k:e.k}})};
   if(o.photos)Object.keys(o.photos).forEach(function(id){if(/^data:image\//.test(o.photos[id])&&store.set(PKEY+id,o.photos[id]))photos[id]=o.photos[id]});
   persist(); $('backupDlg').close(); renderList(); toast('Sicherung eingespielt');
 };
