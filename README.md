@@ -5,7 +5,7 @@ Kleine Handy-App (PWA) für das Gerätetraining: zu jedem Gerät ein Bild, das a
 - 30 Geräte in 10 Muskelgruppen sind vorbelegt, weitere lassen sich hinzufügen.
 - Jedes Gerät hat eine Zeichnung; ein eigenes Foto kann direkt mit der Handykamera aufgenommen werden.
 - Pro Tag werden bis zu drei Sätze mit Gewicht gespeichert; ein Kalender zeigt, wann welche Übung gemacht wurde. Die Statistik zeigt Start, Aktuell, Bestwert, Veränderung und den Verlauf.
-- Kategorie „Dehnen“: 9 dynamische Aufwärmübungen und 9 gehaltene Dehnungen für nach dem Training, jeweils als geführter Ablauf mit Timer; erledigte Einheiten erscheinen im Kalender. Quellen: Mayo Clinic, Penn State Extension, University of Virginia Recreation, Special Olympics.
+- Kategorie „Dehnen“: 26 Übungen (13 dynamisch zum Aufwärmen, 13 gehalten für danach), jede mit Skizze, Anleitung, Quelle und, wo vorhanden, Link zu Video oder Bild. Fünf Programme nach Muskelgruppe (Ganzkörper, Brust/Schultern/Arme, Rücken, Beine & Waden, Po & Hüfte) laufen als geführter Ablauf mit Timer; erledigte Einheiten erscheinen im Kalender. Quellen: Mayo Clinic, Harvard Health, Cleveland Clinic, NHS, Penn State Extension, University of Virginia Recreation, Arthritis Foundation, Special Olympics.
 - Zu jedem vorbelegten Gerät gibt es kurze Tipps: Einstellen, Ausführen, Darauf achten.
 - Alle Daten bleiben im Browser des Geräts (`localStorage`). Über „Sicherung“ lassen sie sich als Text kopieren und wieder einspielen.
 
